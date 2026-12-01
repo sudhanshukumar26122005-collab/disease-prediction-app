@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result - {{ result.primary_condition }} | MediPredict AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+
+      <!-- Breadcrumbs / Top navigation -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{{ url_for('predict') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+          <i class="bi bi-arrow-left me-1"></i> New Symptom Assessment
+        </a>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('download_report', record_id=result.id) }}" class="btn btn-primary-custom btn-sm rounded-pill px-3 shadow-sm">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download PDF Report
+          </a>
+          <button onclick="window.print()" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+            <i class="bi bi-printer me-1"></i> Print
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Banner Card -->
+      <div class="result-header-card mb-4 shadow-sm">
+        <div class="row align-items-center g-3">
+          <div class="col-md-8">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-primary px-3 py-1 rounded-pill fw-semibold">
+                Primary Machine Learning Diagnosis
+              </span>
+              <span class="badge bg-{% if 'Severe' in result.severity_level %}danger{% elif 'Moderate' in result.severity_level %}warning text-dark{% else %}success{% endif %} px-3 py-1 rounded-pill">
+                {{ result.severity_level }}
+              </span>
+            </div>
+            <h1 class="display-6 fw-bold text-dark mb-1">
+              {{ result.primary_condition }}
+            </h1>
+            <p class="text-muted small mb-3">
+              Assessment ID: <strong>#{{ result.id }}</strong> • Processed at {{ result.timestamp }} • Patient: {{ result.patient_name }}
+            </p>
+            
+            <!-- Confidence Meter -->
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-bold text-secondary">Diagnostic Confidence Probability:</span>
+                <span class="fs-5 fw-bold text-primary">{{ "%.1f"|format(result.confidence) }}%</span>
+              </div>
+              <div class="confidence-bar-container">
+                <div class="confidence-bar" style="width: {{ result.confidence }}%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 text-center border-start-md ps-md-4">
+            <div class="p-3 bg-white rounded-3 border">
+              <i class="bi bi-heart-pulse text-primary fs-1 d-block mb-1"></i>
+              <div class="fw-bold fs-5 text-dark">{{ "%.1f"|format(result.confidence) }}% Match</div>
+              <div class="small text-muted">Ensemble Agreement</div>
+              <a href="{{ url_for('download_report', record_id=result.id) }}" class="btn btn-sm btn-outline-primary mt-2 w-100 rounded-pill">
+                <i class="bi bi-download me-1"></i> Save PDF File
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 3 Differential Diagnoses & Clinical Description -->
+      <div class="row g-4 mb-4">
+        <!-- Differential Diagnosis -->
+        <div class="col-md-6">
+          <div class="custom-card p-4 h-100">
+            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+              <i class="bi bi-diagram-3-fill text-primary"></i> Top 3 Potential Diseases
+            </h5>
+            <p class="text-muted small">
+              Differential diagnosis breakdown calculated by the multi-class Random Forest probability estimator:
+            </p>
+
+            <div class="mt-3">
+              {% for diff in result.differential %}
+                <div class="mb-3 p-3 rounded-3 {% if loop.first %}bg-primary-subtle border border-primary-subtle{% else %}bg-light border{% endif %}">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-bold {% if loop.first %}text-primary{% else %}text-dark{% endif %}">
+                      #{{ loop.index }} {{ diff.disease }}
+                    </span>
+                    <span class="badge {% if loop.first %}bg-primary{% else %}bg-secondary{% endif %} rounded-pill">
+                      {{ "%.2f"|format(diff.confidence) }}%
+                    </span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar {% if loop.first %}bg-primary{% else %}bg-secondary{% endif %}" role="progressbar" style="width: {{ diff.confidence }}%;" aria-valuenow="{{ diff.confidence }}" aria-valuemin="0" aria-valuemax="100"></div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Clinical Overview Description -->
+        <div class="col-md-6">
+          <div class="custom-card p-4 h-100">
+            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+              <i class="bi bi-book-half text-primary"></i> Disease Overview
+            </h5>
+            <div class="p-3 bg-light rounded-3 border mb-3">
+              <p class="text-secondary mb-0" style="font-size: 0.95rem; line-height: 1.6;">
+                {{ result.description }}
+              </p>
+            </div>
+
+            <h6 class="fw-bold text-dark mb-2">Reported Indicators Evaluated:</h6>
+            <div class="p-2 bg-white rounded border small text-muted">
+              {{ result.input_summary }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommended Precautions -->
+      <div class="custom-card p-4 mb-4">
+        <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+          <i class="bi bi-shield-check text-success"></i> Recommended Clinical Precautions
+        </h5>
+        <div class="row g-3">
+          {% for prec in result.precautions %}
+            <div class="col-md-6">
+              <div class="precaution-item">
+                <i class="bi bi-check2-circle precaution-icon"></i>
+                <div>
+                  <div class="fw-semibold text-dark">{{ prec }}</div>
+                  <div class="small text-muted">Recommended preventive guideline for this clinical profile.</div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Medical Disclaimer Box -->
+      <div class="medical-disclaimer d-flex align-items-start gap-3 mb-4">
+        <i class="bi bi-exclamation-triangle-fill fs-3 flex-shrink-0 mt-1"></i>
+        <div>
+          <h6 class="fw-bold mb-1">Medical Disclaimer</h6>
+          <p class="small mb-0">
+            This is for educational purposes only and not a substitute for professional medical advice. Always seek the advice of your physician or other qualified healthcare provider with any questions you may have regarding a medical condition.
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="text-center py-2 d-flex flex-wrap justify-content-center gap-3">
+        <a href="{{ url_for('download_report', record_id=result.id) }}" class="btn btn-primary-custom px-4 shadow-sm">
+          <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Clinical Report
+        </a>
+        <a href="{{ url_for('predict') }}" class="btn btn-outline-primary px-4">
+          <i class="bi bi-arrow-repeat me-1"></i> Test Another Symptom Profile
+        </a>
+        <a href="{{ url_for('history') }}" class="btn btn-outline-secondary px-4">
+          <i class="bi bi-clock-history me-1"></i> View Past History
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

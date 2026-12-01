@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}MediPredict AI - Intelligent Disease Prediction System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-semibold mb-3 shadow-sm">
+          <i class="bi bi-mortarboard-fill me-1"></i> Summer Training Data Science Capstone Project
+        </span>
+        <h1 class="display-4 hero-title mb-3">
+          AI-Powered Disease Prediction System
+        </h1>
+        <p class="lead mb-4 opacity-90" style="max-width: 780px; margin: 0 auto; font-size: 1.15rem;">
+          Select your reported symptoms and let our machine learning ensemble analyze clinical patterns to predict the most probable medical conditions, estimate confidence probabilities, and provide recommended healthcare precautions.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <a href="{{ url_for('predict') }}" class="btn btn-light btn-lg text-primary fw-bold px-4 py-2 shadow-sm rounded-pill">
+            <i class="bi bi-activity me-2"></i> Start Symptom Checker
+          </a>
+          <a href="{{ url_for('health_calculator') }}" class="btn btn-outline-light btn-lg fw-semibold px-4 py-2 rounded-pill">
+            <i class="bi bi-heartbreak me-2"></i> Health Risk Calculator
+          </a>
+          <a href="{{ url_for('performance') }}" class="btn btn-outline-light btn-lg fw-semibold px-4 py-2 rounded-pill">
+            <i class="bi bi-bar-chart-line me-2"></i> Model Performance
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Grid -->
+<section class="container mt-n5 position-relative" style="margin-top: -2.5rem; z-index: 10;">
+  <div class="row g-3">
+    <div class="col-md-3 col-6">
+      <div class="stat-box custom-card">
+        <div class="stat-number">132</div>
+        <div class="stat-label">Recognized Symptoms</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="stat-box custom-card">
+        <div class="stat-number">41</div>
+        <div class="stat-label">Target Diseases</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="stat-box custom-card">
+        <div class="stat-number">5</div>
+        <div class="stat-label">ML Classifiers Evaluated</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="stat-box custom-card">
+        <div class="stat-number text-success">100%</div>
+        <div class="stat-label">Peak Test Accuracy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="container py-5 my-2">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold text-dark">How the Diagnostic Pipeline Works</h2>
+    <p class="text-muted" style="max-width: 600px; margin: 0 auto;">
+      From clinical symptom selection to probabilistic inference and personalized precautions in three seamless steps.
+    </p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="custom-card p-4 h-100 text-center">
+        <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+          <i class="bi bi-search fs-3"></i>
+        </div>
+        <h5 class="fw-bold">1. Select Symptoms</h5>
+        <p class="text-muted small">
+          Choose at least 3 symptoms from our searchable medical catalog of 132 standardized clinical indicators.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="custom-card p-4 h-100 text-center">
+        <div class="rounded-circle bg-info-subtle text-info d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+          <i class="bi bi-cpu fs-3"></i>
+        </div>
+        <h5 class="fw-bold">2. Machine Learning Inference</h5>
+        <p class="text-muted small">
+          Tuned Random Forest ensemble processes your multi-hot feature vector across 41 disease class decision trees.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="custom-card p-4 h-100 text-center">
+        <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+          <i class="bi bi-file-earmark-medical fs-3"></i>
+        </div>
+        <h5 class="fw-bold">3. Differential Diagnosis & PDF</h5>
+        <p class="text-muted small">
+          Receive primary predicted disease, confidence percentage, top 3 differentials, clinical precautions, and downloadable PDF report.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Common Symptoms Quick-Select Banner -->
+<section class="container mb-5">
+  <div class="custom-card p-4 bg-white">
+    <div class="row align-items-center">
+      <div class="col-lg-4">
+        <h5 class="fw-bold text-dark mb-1">
+          <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Frequently Reported Symptoms
+        </h5>
+        <p class="text-muted small mb-lg-0">
+          Click any common symptom to jump straight into the predictor:
+        </p>
+      </div>
+      <div class="col-lg-8">
+        <div class="d-flex flex-wrap gap-2">
+          {% for sym in popular_symptoms %}
+            <a href="{{ url_for('predict') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+              + {{ sym.label }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Summer Training Data Science Lifecycle -->
+<section class="container mb-5">
+  <div class="custom-card p-4 p-md-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <span class="badge bg-primary-subtle text-primary mb-2 fw-semibold">Coursework Application</span>
+        <h3 class="fw-bold text-dark">Data Science Workflow in Practice</h3>
+        <p class="text-muted">
+          This web application puts into action the complete data science methodology taught in our summer training program:
+        </p>
+        <ul class="list-unstyled text-muted small">
+          <li class="mb-2 d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>Data Cleaning & Standardization:</strong> Handling 4,600+ synthetic duplicate rows, normalizing whitespace, and correcting target label typos.</div>
+          </li>
+          <li class="mb-2 d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>Exploratory Data Analysis:</strong> Mapping class balance, symptom frequency distributions, and co-occurrence correlation matrices.</div>
+          </li>
+          <li class="mb-2 d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>Multi-Model Benchmarking:</strong> Comparative evaluation across Random Forest, Decision Tree, Naive Bayes, Logistic Regression, and KNN.</div>
+          </li>
+          <li class="mb-2 d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>Hyperparameter Optimization:</strong> 5-fold Stratified GridSearchCV for maximal model generalization and zero overfitting.</div>
+          </li>
+        </ul>
+        <div class="mt-4">
+          <a href="{{ url_for('performance') }}" class="btn btn-primary-custom">
+            <i class="bi bi-clipboard-data me-1"></i> View Pipeline Analytics
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center">
+        <img src="{{ url_for('static', filename='images/eda/model_comparison.png') }}" alt="Model Comparison" class="chart-img shadow-sm" style="max-height: 360px; object-fit: contain;">
+        <div class="small text-muted mt-2">Figure: Benchmark Evaluation Across All 5 Trained ML Classifiers</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Medical Disclaimer Notice Banner -->
+<section class="container mb-5">
+  <div class="medical-disclaimer d-flex align-items-center gap-3">
+    <i class="bi bi-exclamation-triangle-fill fs-2 flex-shrink-0"></i>
+    <div>
+      <h6 class="fw-bold mb-1">Important Healthcare Advisory</h6>
+      <p class="small mb-0">
+        This platform is developed strictly for educational and training purposes. Predictions are statistical estimates derived from machine learning models and must never replace diagnostic tests or the counsel of qualified healthcare practitioners.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

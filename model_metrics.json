@@ -1,0 +1,63 @@
+{
+  "dataset": {
+    "total_records": 4920,
+    "total_symptoms": 132,
+    "total_diseases": 41,
+    "test_size": 0.2,
+    "train_samples": 3936,
+    "test_samples": 984
+  },
+  "benchmark": [
+    {
+      "Model": "Random Forest",
+      "Accuracy": 100.0,
+      "Precision": 100.0,
+      "Recall": 100.0,
+      "F1_Score": 100.0
+    },
+    {
+      "Model": "Decision Tree",
+      "Accuracy": 100.0,
+      "Precision": 100.0,
+      "Recall": 100.0,
+      "F1_Score": 100.0
+    },
+    {
+      "Model": "Naive Bayes",
+      "Accuracy": 100.0,
+      "Precision": 100.0,
+      "Recall": 100.0,
+      "F1_Score": 100.0
+    },
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 100.0,
+      "Precision": 100.0,
+      "Recall": 100.0,
+      "F1_Score": 100.0
+    },
+    {
+      "Model": "KNN",
+      "Accuracy": 100.0,
+      "Precision": 100.0,
+      "Recall": 100.0,
+      "F1_Score": 100.0
+    }
+  ],
+  "best_model": {
+    "algorithm": "Random Forest Classifier",
+    "best_hyperparameters": {
+      "max_depth": null,
+      "min_samples_split": 2,
+      "n_estimators": 50
+    },
+    "cv_score": 100.0,
+    "test_accuracy": 100.0,
+    "test_f1": 100.0
+  },
+  "lifestyle_model": {
+    "algorithm": "Random Forest Classifier",
+    "accuracy": 78.83,
+    "samples": 3000
+  }
+}

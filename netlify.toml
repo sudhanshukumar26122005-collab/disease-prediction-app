@@ -1,0 +1,20 @@
+# Netlify Configuration for MediPredict AI
+# ----------------------------------------------------------
+# IMPORTANT: Netlify hosts static sites and Node/Go/Rust functions;
+# it does NOT run Python/Flask/scikit-learn servers natively.
+#
+# Use this file in two steps:
+# 1. Deploy the Python/Flask backend on Render (using render.yaml),
+#    Railway, or PythonAnywhere to get your backend URL, e.g.:
+#    https://medipredict-ai.onrender.com
+# 2. Replace "https://YOUR-RENDER-APP.onrender.com" below with your
+#    actual backend URL, then deploy this repo to Netlify.
+
+[build]
+  publish = "netlify_public"
+
+[[redirects]]
+  from = "/*"
+  to = "https://YOUR-RENDER-APP.onrender.com/:splat"
+  status = 200
+  force = true

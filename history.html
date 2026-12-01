@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Consultation History - MediPredict AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- Header Banner -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold">
+        <i class="bi bi-database me-1"></i> SQLite Persistence Log
+      </span>
+      <h2 class="fw-bold mt-2 mb-1">Prediction & Consultation History</h2>
+      <p class="text-muted small mb-0">
+        Review past assessments, inspect differential diagnosis probabilities, and re-download official PDF reports.
+      </p>
+    </div>
+    {% if records %}
+      <div>
+        <form method="POST" action="{{ url_for('clear_history') }}" onsubmit="return confirm('Are you sure you want to clear all prediction history? This action cannot be undone.');">
+          <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+            <i class="bi bi-trash3 me-1"></i> Clear Entire History
+          </button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Records Table Card -->
+  <div class="custom-card p-4">
+    {% if records %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Date & Time</th>
+              <th scope="col">Patient Name</th>
+              <th scope="col">Assessment Type</th>
+              <th scope="col">Predicted Condition</th>
+              <th scope="col" class="text-center">Confidence</th>
+              <th scope="col" class="text-center">Severity</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+              <tr>
+                <td class="fw-bold text-muted">#{{ r.id }}</td>
+                <td class="small">{{ r.timestamp }}</td>
+                <td class="fw-semibold">
+                  {{ r.patient_name }}
+                  {% if r.patient_age %}
+                    <span class="small text-muted">({{ r.patient_age }}y)</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if r.prediction_type == 'symptom' %}
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">
+                      <i class="bi bi-activity me-1"></i> Symptoms
+                    </span>
+                  {% else %}
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
+                      <i class="bi bi-heartbreak me-1"></i> Health Risk
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="fw-bold text-dark">
+                  {{ r.primary_condition }}
+                </td>
+                <td class="text-center fw-bold text-primary">
+                  {{ "%.1f"|format(r.confidence) }}%
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-{% if 'Severe' in (r.severity_level or '') or 'High' in (r.severity_level or '') %}danger{% elif 'Moderate' in (r.severity_level or '') %}warning text-dark{% else %}success{% endif %} rounded-pill">
+                    {{ r.severity_level or 'Standard' }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <div class="btn-group btn-group-sm">
+                    <a href="{{ url_for('view_result', record_id=r.id) }}" class="btn btn-outline-primary" title="View Full Report">
+                      <i class="bi bi-eye"></i> View
+                    </a>
+                    <a href="{{ url_for('download_report', record_id=r.id) }}" class="btn btn-outline-secondary" title="Download PDF Report">
+                      <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </a>
+                    <form method="POST" action="{{ url_for('delete_record', record_id=r.id) }}" class="d-inline" onsubmit="return confirm('Delete record #{{ r.id }}?');">
+                      <button type="submit" class="btn btn-outline-danger" title="Delete Record">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-journal-medical text-muted fs-1 d-block mb-3"></i>
+        <h5 class="fw-bold text-dark">No Consultations Recorded Yet</h5>
+        <p class="text-muted small mb-4">
+          Once you complete an assessment using the Symptom Predictor or Health Risk Calculator, your clinical reports will be logged here.
+        </p>
+        <a href="{{ url_for('predict') }}" class="btn btn-primary-custom rounded-pill px-4">
+          <i class="bi bi-plus-circle me-1"></i> Start New Diagnosis
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

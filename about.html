@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}About - MediPredict AI Project{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+
+      <!-- Page Header -->
+      <div class="text-center mb-5">
+        <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold">
+          <i class="bi bi-info-circle-fill me-1"></i> Project Documentation
+        </span>
+        <h2 class="fw-bold mt-2">About MediPredict AI</h2>
+        <p class="text-muted" style="max-width: 700px; margin: 0 auto;">
+          An intelligent healthcare diagnostic support web application developed as part of a Machine Learning & Data Science Summer Training Curriculum.
+        </p>
+      </div>
+
+      <!-- Project Overview Card -->
+      <div class="custom-card p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-dark mb-3">
+          <i class="bi bi-bullseye text-primary me-2"></i> Project Goal & Objective
+        </h4>
+        <p class="text-secondary leading-relaxed">
+          The primary objective of this project is to build an end-to-end, reproducible Data Science and Machine Learning solution that translates patient-reported symptoms into probabilistic medical predictions. By taking users through an intuitive, medical-themed interface, the system predicts the most likely pathology with confidence percentages, computes differential diagnoses (top 3 candidate conditions), provides actionable clinical precautions, and enables patients and practitioners to generate a downloadable PDF report.
+        </p>
+        <p class="text-secondary mb-0">
+          In addition to symptom-based classification, a secondary biometric module evaluates <strong>Cardiometabolic & Diabetes Health Risk</strong> based on clinical metrics such as BMI, Blood Pressure, Fasting Blood Glucose, and Lifestyle indicators.
+        </p>
+      </div>
+
+      <!-- Data Science Workflow Section -->
+      <div class="custom-card p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-dark mb-4">
+          <i class="bi bi-diagram-2-fill text-primary me-2"></i> Summer Training Data Science Pipeline
+        </h4>
+        
+        <div class="timeline">
+          <div class="mb-4">
+            <h6 class="fw-bold text-primary mb-1">Phase 1: Dataset Acquisition & Exploration</h6>
+            <p class="small text-muted mb-0">
+              Utilized the benchmark Kaggle "Disease Prediction Using Machine Learning" dataset comprising 4,920 records, 132 binary symptom indicators, and 41 target disease categories. Additional clinical metadata files provide detailed pathology descriptions, severity rankings, and 4-step precautionary guidelines.
+            </p>
+          </div>
+
+          <div class="mb-4">
+            <h6 class="fw-bold text-primary mb-1">Phase 2: Rigorous Data Cleaning & Preprocessing</h6>
+            <p class="small text-muted mb-0">
+              Conducted exhaustive data hygiene: standardizing column names (removing irregular spaces and special characters), correcting spelling discrepancies across disease labels (e.g., <code>'peptic ulcer diseae'</code>, <code>'osteoarthristis'</code>, trailing spaces in <code>'Diabetes '</code>), and formatting binary multi-hot feature encodings.
+            </p>
+          </div>
+
+          <div class="mb-4">
+            <h6 class="fw-bold text-primary mb-1">Phase 3: Exploratory Data Analysis (EDA)</h6>
+            <p class="small text-muted mb-0">
+              Generated high-resolution statistical visualizations using Seaborn and Matplotlib: target disease class balance histograms, top 20 symptom occurrence frequency charts, and Pearson co-occurrence correlation heatmaps.
+            </p>
+          </div>
+
+          <div class="mb-4">
+            <h6 class="fw-bold text-primary mb-1">Phase 4: Multi-Model Training & Benchmark Comparison</h6>
+            <p class="small text-muted mb-0">
+              Evaluated 5 fundamental machine learning classifiers using an 80/20 stratified split: <strong>Random Forest</strong>, <strong>Decision Trees</strong>, <strong>Multinomial Naive Bayes</strong>, <strong>Logistic Regression</strong>, and <strong>K-Nearest Neighbors (KNN)</strong>. Compared metrics including Accuracy, Weighted Precision, Recall, and F1-Score.
+            </p>
+          </div>
+
+          <div class="mb-4">
+            <h6 class="fw-bold text-primary mb-1">Phase 5: Hyperparameter Tuning & Cross-Validation</h6>
+            <p class="small text-muted mb-0">
+              Applied <code>GridSearchCV</code> with 5-Fold Stratified Cross-Validation on the best model (Random Forest), fine-tuning tree estimators, maximum depth, and split criteria for optimal generalization.
+            </p>
+          </div>
+
+          <div>
+            <h6 class="fw-bold text-primary mb-1">Phase 6: Deployment & Artifact Serialization</h6>
+            <p class="small text-muted mb-0">
+              Serialized models, label encoders, feature names, and metadata using <code>joblib</code> and <code>json</code>. Packaged the entire workflow into a responsive, medical-themed Flask web application with SQLite history persistence and ReportLab PDF document compilation.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech Stack Breakdown -->
+      <div class="custom-card p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-dark mb-4">
+          <i class="bi bi-stack text-primary me-2"></i> Technology Stack
+        </h4>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 border h-100">
+              <h6 class="fw-bold text-dark mb-1">Language & Environment</h6>
+              <p class="small text-muted mb-0">Python 3.14 / Python 3, Jupyter Notebook (<code>analysis.ipynb</code>), virtualenv.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 border h-100">
+              <h6 class="fw-bold text-dark mb-1">Data & Machine Learning</h6>
+              <p class="small text-muted mb-0">pandas, numpy, scikit-learn (RandomForest, DecisionTree, NaiveBayes, LogisticRegression, KNN, GridSearchCV, joblib).</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 border h-100">
+              <h6 class="fw-bold text-dark mb-1">Data Visualization</h6>
+              <p class="small text-muted mb-0">Matplotlib (Agg backend) & Seaborn for automated EDA chart generation and export.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 border h-100">
+              <h6 class="fw-bold text-dark mb-1">Web Backend</h6>
+              <p class="small text-muted mb-0">Flask (RESTful routing, Jinja2 templating, PRG patterns, error handling, session flash messages).</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 border h-100">
+              <h6 class="fw-bold text-dark mb-1">Frontend Design</h6>
+              <p class="small text-muted mb-0">HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, responsive layout, dynamic JavaScript multi-select.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 border h-100">
+              <h6 class="fw-bold text-dark mb-1">Storage & PDF Engine</h6>
+              <p class="small text-muted mb-0">SQLite3 (consultation history log) and ReportLab (automated clinical PDF generation).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medical Disclaimer Box -->
+      <div class="medical-disclaimer d-flex align-items-start gap-3">
+        <i class="bi bi-exclamation-triangle-fill fs-3 flex-shrink-0 mt-1"></i>
+        <div>
+          <h6 class="fw-bold mb-1">Academic & Educational Disclaimer</h6>
+          <p class="small mb-0">
+            This application is constructed strictly as an educational programming project. It is not licensed by health authorities and is not intended to provide medical advice, diagnosis, or treatment. Users should always consult certified medical specialists for genuine health concerns.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Symptom Predictor - MediPredict AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      
+      <!-- Page Title Header -->
+      <div class="text-center mb-4">
+        <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold">
+          <i class="bi bi-cpu-fill me-1"></i> Multi-Class Ensemble Inference
+        </span>
+        <h2 class="fw-bold mt-2">Clinical Symptom Predictor</h2>
+        <p class="text-muted" style="max-width: 650px; margin: 0 auto;">
+          Select the symptoms you are experiencing. Our trained Random Forest model will evaluate matching disease clusters and provide differential diagnosis probabilities.
+        </p>
+      </div>
+
+      <!-- Main Prediction Card -->
+      <div class="custom-card p-4 p-md-5 mb-4">
+        <form method="POST" action="{{ url_for('predict') }}" id="predictForm">
+          
+          <!-- Optional Patient Details Accordion/Section -->
+          <div class="mb-4 p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold text-dark mb-0">
+                <i class="bi bi-person-badge text-primary me-1"></i> Patient Demographics (Optional for Personalized PDF Report)
+              </h6>
+              <span class="badge bg-secondary-subtle text-secondary small">Optional</span>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold text-muted">Patient Name / Identifier</label>
+                <input type="text" name="patient_name" class="form-control form-control-sm" placeholder="e.g. John Doe" value="{{ patient_name if patient_name else '' }}">
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small fw-semibold text-muted">Age (Years)</label>
+                <input type="number" name="patient_age" class="form-control form-control-sm" placeholder="e.g. 34" min="1" max="120" value="{{ patient_age if patient_age else '' }}">
+              </div>
+              <div class="col-md-4 col-6">
+                <label class="form-label small fw-semibold text-muted">Biological Gender</label>
+                <select name="patient_gender" class="form-select form-select-sm">
+                  <option value="">Select Gender...</option>
+                  <option value="Male" {% if patient_gender == 'Male' %}selected{% endif %}>Male</option>
+                  <option value="Female" {% if patient_gender == 'Female' %}selected{% endif %}>Female</option>
+                  <option value="Other" {% if patient_gender == 'Other' %}selected{% endif %}>Other / Prefer not to say</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick-Add Popular Symptoms -->
+          <div class="mb-4">
+            <label class="form-label fw-bold text-dark d-flex align-items-center gap-1">
+              <i class="bi bi-stars text-warning"></i> Quick-Add Common Symptoms:
+            </label>
+            <div class="d-flex flex-wrap gap-1">
+              {% for sym in popular_symptoms %}
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill quick-add-tag py-1 px-3" data-id="{{ sym.id }}">
+                  + {{ sym.label }}
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Selected Symptoms Basket Container -->
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label fw-bold text-dark mb-0">
+                Selected Symptoms Basket:
+              </label>
+              <div class="d-flex align-items-center gap-2">
+                <span id="symptomCountBadge" class="badge bg-secondary">0 Selected (Min: 3)</span>
+                <button type="button" id="clearSymptomsBtn" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">
+                  <i class="bi bi-trash"></i> Clear All
+                </button>
+              </div>
+            </div>
+            <div id="selectedBadgesContainer" class="p-3 rounded-3 min-height-box" style="min-height: 60px; background-color: #ffffff; border: 2px dashed #cbd5e1;">
+              <span class="text-muted small italic">No symptoms selected yet. Search or click from the catalog below.</span>
+            </div>
+            <div class="form-text text-muted small mt-1">
+              <i class="bi bi-info-circle me-1"></i> A minimum of <strong>3 symptoms</strong> is required to ensure reliable model prediction.
+            </div>
+          </div>
+
+          <!-- Searchable Symptoms Catalog -->
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label fw-bold text-dark mb-0">
+                Search & Browse Medical Symptoms Catalog (132 Clinical Features):
+              </label>
+              <span class="small text-muted">Alphabetically sorted</span>
+            </div>
+            
+            <div class="input-group mb-3">
+              <span class="input-group-text bg-white border-end-0">
+                <i class="bi bi-search text-muted"></i>
+              </span>
+              <input type="text" id="symptomSearch" class="form-control border-start-0 ps-0" placeholder="Type symptom name to filter (e.g. fever, headache, cough, rash, pain...)" autocomplete="off">
+            </div>
+
+            <div id="symptomsListContainer" class="p-3 rounded-3" style="max-height: 320px; overflow-y: auto; background-color: #ffffff; border: 1px solid #e2e8f0;">
+              {% for sym in symptoms %}
+                <span class="symptom-tag symptom-tag-selectable" data-id="{{ sym.id }}" data-label="{{ sym.label }}">
+                  {{ sym.label }}
+                  {% if sym.weight >= 5 %}
+                    <span class="badge bg-danger-subtle text-danger ms-1" style="font-size: 0.65rem;">Priority</span>
+                  {% endif %}
+                </span>
+              {% endfor %}
+              <div id="noSymptomMatch" class="text-muted text-center py-4" style="display: none;">
+                <i class="bi bi-emoji-neutral fs-4 d-block mb-1"></i>
+                No matching symptoms found for your search term.
+              </div>
+            </div>
+          </div>
+
+          <!-- Hidden Multi-Select for Form Submission -->
+          <select name="symptoms" id="symptomsHiddenSelect" multiple class="d-none">
+            {% for sym in symptoms %}
+              <option value="{{ sym.id }}" {% if sym.id in selected %}selected{% endif %}>{{ sym.label }}</option>
+            {% endfor %}
+          </select>
+
+          <!-- Submit Button -->
+          <div class="text-center pt-2">
+            <button type="submit" id="submitPredictBtn" class="btn btn-primary-custom btn-lg px-5 shadow-sm">
+              <i class="bi bi-lightning-charge me-2"></i> Predict Disease & Analyze Probabilities
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Medical Disclaimer Box -->
+      <div class="medical-disclaimer d-flex align-items-center gap-3">
+        <i class="bi bi-shield-exclamation fs-3 flex-shrink-0"></i>
+        <div class="small">
+          <strong>Notice:</strong> This prediction system operates using pattern recognition algorithms trained on Kaggle benchmark data. It is intended for educational evaluation and should not be used as an emergency triage tool.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

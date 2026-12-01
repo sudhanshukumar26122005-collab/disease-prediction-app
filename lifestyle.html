@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Health Risk Calculator - MediPredict AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+
+      <!-- Title Header -->
+      <div class="text-center mb-4">
+        <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill fw-semibold">
+          <i class="bi bi-heart-pulse-fill me-1"></i> Bonus Module: Biometric Risk Assessment
+        </span>
+        <h2 class="fw-bold mt-2">Cardiometabolic & Diabetes Health Risk Calculator</h2>
+        <p class="text-muted" style="max-width: 650px; margin: 0 auto;">
+          Enter your vital biometric measurements and lifestyle factors. Our secondary machine learning model evaluates your risk category (Low, Moderate, High) for cardiometabolic disorders and Type-2 Diabetes.
+        </p>
+      </div>
+
+      <!-- Form Card -->
+      <div class="custom-card p-4 p-md-5 mb-4">
+        <form method="POST" action="{{ url_for('health_calculator') }}">
+          
+          <!-- Patient Demographics Section -->
+          <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+            <i class="bi bi-person-circle text-primary me-2"></i> Patient Information
+          </h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small text-muted">Patient Name</label>
+              <input type="text" name="patient_name" class="form-control" placeholder="e.g. Sarah Connor" required>
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label fw-semibold small text-muted">Age (Years)</label>
+              <input type="number" name="age" class="form-control" min="18" max="100" value="45" required>
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label fw-semibold small text-muted">Biological Gender</label>
+              <select name="gender" class="form-select" required>
+                <option value="1">Male</option>
+                <option value="0">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Biometric & Clinical Vitals Section -->
+          <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+            <i class="bi bi-activity text-primary me-2"></i> Clinical & Metabolic Measurements
+          </h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4 col-sm-6">
+              <label class="form-label fw-semibold small text-muted">
+                Body Mass Index (BMI)
+                <i class="bi bi-info-circle text-muted" data-bs-toggle="tooltip" title="Normal: 18.5 - 24.9 | Overweight: 25 - 29.9 | Obese: ≥ 30"></i>
+              </label>
+              <div class="input-group">
+                <input type="number" step="0.1" name="bmi" class="form-control" min="15.0" max="60.0" value="26.8" required>
+                <span class="input-group-text small">kg/m²</span>
+              </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6">
+              <label class="form-label fw-semibold small text-muted">
+                Systolic BP (Top Number)
+                <i class="bi bi-info-circle text-muted" data-bs-toggle="tooltip" title="Normal: <120 | Elevated: 120-129 | Hypertension: ≥130"></i>
+              </label>
+              <div class="input-group">
+                <input type="number" name="systolic_bp" class="form-control" min="80" max="230" value="128" required>
+                <span class="input-group-text small">mmHg</span>
+              </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6">
+              <label class="form-label fw-semibold small text-muted">
+                Diastolic BP (Bottom Number)
+                <i class="bi bi-info-circle text-muted" data-bs-toggle="tooltip" title="Normal: <80 | Stage 1 Hypertension: 80-89 | Stage 2: ≥90"></i>
+              </label>
+              <div class="input-group">
+                <input type="number" name="diastolic_bp" class="form-control" min="50" max="140" value="82" required>
+                <span class="input-group-text small">mmHg</span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small text-muted">
+                Fasting Blood Glucose
+                <i class="bi bi-info-circle text-muted" data-bs-toggle="tooltip" title="Normal: 70-99 | Pre-diabetes: 100-125 | Diabetes: ≥126 mg/dL"></i>
+              </label>
+              <div class="input-group">
+                <input type="number" name="glucose" class="form-control" min="60" max="350" value="115" required>
+                <span class="input-group-text small">mg/dL</span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small text-muted">
+                Total Cholesterol Level
+                <i class="bi bi-info-circle text-muted" data-bs-toggle="tooltip" title="Desirable: <200 | Borderline High: 200-239 | High: ≥240 mg/dL"></i>
+              </label>
+              <div class="input-group">
+                <input type="number" name="cholesterol" class="form-control" min="100" max="450" value="210" required>
+                <span class="input-group-text small">mg/dL</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lifestyle Behaviors Section -->
+          <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+            <i class="bi bi-person-walking text-primary me-2"></i> Lifestyle & Behavioral Factors
+          </h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small text-muted">Weekly Physical Activity Level</label>
+              <select name="physical_activity" class="form-select" required>
+                <option value="0">Sedentary / Minimal (< 30 mins / week)</option>
+                <option value="1" selected>Moderate (30 - 150 mins / week)</option>
+                <option value="2">Active / Regular (≥ 150 mins / week)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small text-muted">Tobacco / Smoking Status</label>
+              <select name="smoking" class="form-select" required>
+                <option value="0" selected>Never Smoked</option>
+                <option value="1">Former Smoker</option>
+                <option value="2">Current Smoker</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="text-center pt-3">
+            <button type="submit" class="btn btn-primary-custom btn-lg px-5 shadow-sm">
+              <i class="bi bi-shield-shaded me-2"></i> Compute Cardiometabolic Risk Analysis
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Medical Disclaimer -->
+      <div class="medical-disclaimer d-flex align-items-center gap-3">
+        <i class="bi bi-exclamation-triangle-fill fs-3 flex-shrink-0"></i>
+        <div class="small">
+          <strong>Notice:</strong> This risk calculator is a statistical classification tool inspired by Framingham and ADA risk metrics. It serves as a screening reference and is not an official clinical medical report.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

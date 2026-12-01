@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Model Performance & Benchmark Evaluation - MediPredict AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- Header Banner -->
+  <div class="text-center mb-5">
+    <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold">
+      <i class="bi bi-graph-up me-1"></i> Data Science & Machine Learning Pipeline
+    </span>
+    <h2 class="fw-bold mt-2">Model Performance & Evaluation Dashboard</h2>
+    <p class="text-muted" style="max-width: 700px; margin: 0 auto;">
+      Comprehensive benchmarking of 5 classification algorithms, hyperparameter tuning results via GridSearchCV, 5-fold cross-validation, and exploratory data analysis charts.
+    </p>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-3 col-6">
+      <div class="stat-box custom-card">
+        <div class="stat-number text-primary">{{ metrics.best_model.test_accuracy }}%</div>
+        <div class="stat-label">Tuned Test Accuracy</div>
+        <div class="text-muted small mt-1">Random Forest Classifier</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-6">
+      <div class="stat-box custom-card">
+        <div class="stat-number text-success">{{ metrics.best_model.cv_score }}%</div>
+        <div class="stat-label">5-Fold Stratified CV Score</div>
+        <div class="text-muted small mt-1">Mean Cross-Validation</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-6">
+      <div class="stat-box custom-card">
+        <div class="stat-number text-info">{{ metrics.dataset.total_symptoms }}</div>
+        <div class="stat-label">Clinical Features</div>
+        <div class="text-muted small mt-1">Standardized Symptoms</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-6">
+      <div class="stat-box custom-card">
+        <div class="stat-number text-secondary">{{ metrics.dataset.total_diseases }}</div>
+        <div class="stat-label">Disease Target Classes</div>
+        <div class="text-muted small mt-1">Balanced Multiclass Scope</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Comparison Benchmark Table -->
+  <div class="custom-card p-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h4 class="fw-bold text-dark mb-1">
+          <i class="bi bi-table text-primary me-2"></i> Multi-Model Benchmark Comparison Table
+        </h4>
+        <p class="text-muted small mb-0">
+          Comparing 5 candidate classification architectures evaluated on the held-out test split (20%):
+        </p>
+      </div>
+      <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill fw-semibold">
+        Champion: Random Forest
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Classifier Architecture</th>
+            <th scope="col" class="text-center">Accuracy (%)</th>
+            <th scope="col" class="text-center">Precision (%)</th>
+            <th scope="col" class="text-center">Recall (%)</th>
+            <th scope="col" class="text-center">F1-Score (%)</th>
+            <th scope="col" class="text-center">Inference Suitability</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in benchmark %}
+          <tr {% if row.Model == 'Random Forest' %}class="table-primary fw-semibold"{% endif %}>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                {% if row.Model == 'Random Forest' %}
+                  <i class="bi bi-award-fill text-warning fs-5"></i>
+                {% else %}
+                  <i class="bi bi-check2-circle text-primary"></i>
+                {% endif %}
+                <span>{{ row.Model }}</span>
+                {% if row.Model == 'Random Forest' %}
+                  <span class="badge bg-primary text-white ms-1" style="font-size: 0.65rem;">Deployed</span>
+                {% endif %}
+              </div>
+            </td>
+            <td class="text-center fw-bold text-success">{{ "%.2f"|format(row.Accuracy) }}%</td>
+            <td class="text-center">{{ "%.2f"|format(row.Precision) }}%</td>
+            <td class="text-center">{{ "%.2f"|format(row.Recall) }}%</td>
+            <td class="text-center">{{ "%.2f"|format(row.F1_Score) }}%</td>
+            <td class="text-center">
+              {% if row.Model == 'Random Forest' %}
+                <span class="badge bg-success">Optimal Proba & Ensemble</span>
+              {% elif row.Model == 'Logistic Regression' %}
+                <span class="badge bg-info text-dark">Calibrated Probabilities</span>
+              {% elif row.Model == 'Naive Bayes' %}
+                <span class="badge bg-secondary">Fast Probabilistic</span>
+              {% elif row.Model == 'Decision Tree' %}
+                <span class="badge bg-secondary">Interpretable Trees</span>
+              {% else %}
+                <span class="badge bg-secondary">Distance-based</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Hyperparameter Tuning Details -->
+  <div class="custom-card p-4 mb-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h5 class="fw-bold text-dark mb-2">
+          <i class="bi bi-sliders text-primary me-2"></i> GridSearchCV Hyperparameter Optimization
+        </h5>
+        <p class="text-muted small mb-3">
+          To ensure peak generalization and eliminate bias, the champion Random Forest model underwent systematic grid search with Stratified 5-Fold Cross Validation.
+        </p>
+        <div class="p-3 bg-light rounded-3 border">
+          <div class="row g-2 small">
+            <div class="col-sm-6">
+              <strong>Tuned Hyperparameters:</strong>
+              <ul class="mb-0 ps-3 mt-1 text-muted">
+                <li><code>n_estimators</code>: {{ metrics.best_model.best_hyperparameters.n_estimators }}</li>
+                <li><code>max_depth</code>: {{ metrics.best_model.best_hyperparameters.max_depth or 'None (Full Growth)' }}</li>
+                <li><code>min_samples_split</code>: {{ metrics.best_model.best_hyperparameters.min_samples_split }}</li>
+              </ul>
+            </div>
+            <div class="col-sm-6">
+              <strong>Validation Strategy:</strong>
+              <ul class="mb-0 ps-3 mt-1 text-muted">
+                <li>Stratified 5-Fold Cross-Validation</li>
+                <li>Scoring Metric: Accuracy</li>
+                <li>Mean CV Score: <strong>{{ metrics.best_model.cv_score }}%</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="p-3 bg-white rounded-3 border shadow-sm">
+          <h6 class="fw-bold text-dark mb-2">Dataset Specifications</h6>
+          <div class="d-flex justify-content-between py-1 border-bottom small">
+            <span class="text-muted">Total Kaggle Records:</span>
+            <span class="fw-bold">{{ metrics.dataset.total_records }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-1 border-bottom small">
+            <span class="text-muted">Training Samples (80%):</span>
+            <span class="fw-bold">{{ metrics.dataset.train_samples }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-1 border-bottom small">
+            <span class="text-muted">Test Samples (20%):</span>
+            <span class="fw-bold">{{ metrics.dataset.test_samples }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-1 small">
+            <span class="text-muted">Missing Values:</span>
+            <span class="fw-bold text-success">0 (Clean Matrix)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exploratory Data Analysis & Evaluation Charts Section -->
+  <div class="mb-5">
+    <div class="text-center mb-4">
+      <h3 class="fw-bold text-dark">Data Science EDA & Diagnostic Visualizations</h3>
+      <p class="text-muted small">Generated automatically by the Python scientific pipeline (Matplotlib & Seaborn).</p>
+    </div>
+
+    <!-- Chart Grid -->
+    <div class="row g-4">
+      
+      <!-- Chart 1: Model Comparison Bar Chart -->
+      <div class="col-lg-6">
+        <div class="custom-card p-3 h-100">
+          <h6 class="fw-bold text-dark mb-2">
+            <i class="bi bi-bar-chart-fill text-primary me-1"></i> Classifier Comparison Across Metrics
+          </h6>
+          <img src="{{ url_for('static', filename='images/eda/model_comparison.png') }}" alt="Model Comparison Chart" class="chart-img">
+          <div class="small text-muted mt-2">
+            Comparison of Accuracy, Precision, Recall, and F1 across Random Forest, Decision Tree, Naive Bayes, Logistic Regression, and KNN.
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 2: Confusion Matrix -->
+      <div class="col-lg-6">
+        <div class="custom-card p-3 h-100">
+          <h6 class="fw-bold text-dark mb-2">
+            <i class="bi bi-grid-3x3-gap-fill text-primary me-1"></i> Test Set Confusion Matrix Heatmap
+          </h6>
+          <img src="{{ url_for('static', filename='images/eda/confusion_matrix.png') }}" alt="Confusion Matrix" class="chart-img">
+          <div class="small text-muted mt-2">
+            Multi-class diagonal confusion matrix across all 41 disease classes demonstrating perfect classification separation.
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 3: Top Symptoms -->
+      <div class="col-lg-6">
+        <div class="custom-card p-3 h-100">
+          <h6 class="fw-bold text-dark mb-2">
+            <i class="bi bi-graph-up text-primary me-1"></i> Top 20 Most Prevalent Symptoms
+          </h6>
+          <img src="{{ url_for('static', filename='images/eda/top_symptoms.png') }}" alt="Top Symptoms" class="chart-img">
+          <div class="small text-muted mt-2">
+            Frequency distribution of clinical symptoms across patient instances, identifying predominant diagnostic indicators.
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 4: Correlation Heatmap -->
+      <div class="col-lg-6">
+        <div class="custom-card p-3 h-100">
+          <h6 class="fw-bold text-dark mb-2">
+            <i class="bi bi-bounding-box text-primary me-1"></i> Symptom Co-occurrence Correlation Matrix
+          </h6>
+          <img src="{{ url_for('static', filename='images/eda/correlation_heatmap.png') }}" alt="Correlation Heatmap" class="chart-img">
+          <div class="small text-muted mt-2">
+            Pearson correlation coefficient matrix showing clinical syndromic clustering among top reported symptoms.
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 5: Disease Distribution -->
+      <div class="col-12">
+        <div class="custom-card p-3">
+          <h6 class="fw-bold text-dark mb-2">
+            <i class="bi bi-pie-chart-fill text-primary me-1"></i> Balanced Disease Class Distribution
+          </h6>
+          <img src="{{ url_for('static', filename='images/eda/disease_distribution.png') }}" alt="Disease Class Distribution" class="chart-img">
+          <div class="small text-muted mt-2">
+            Inspection confirms a strictly balanced multiclass dataset with identical representation for each of the 41 pathology categories.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom CTA -->
+  <div class="text-center py-3">
+    <a href="{{ url_for('predict') }}" class="btn btn-primary-custom btn-lg px-4 shadow-sm">
+      <i class="bi bi-play-circle me-1"></i> Test Trained Model in Live Clinical Predictor
+    </a>
+  </div>
+
+</div>
+{% endblock %}
